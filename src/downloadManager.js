@@ -183,6 +183,8 @@ function downloadManagerBuildYaml(downloadManagerOptions) {
     "  shuffle_max_resource_upgrades: " + downloadManagerYamlBoolean(downloadManagerOptions.shuffleMaxResourceUpgrades),
     "  # Adds many locations and can significantly slow down a playthrough.",
     "  add_easy_destructible_checks: " + downloadManagerYamlBoolean(downloadManagerOptions.addEasyDestructibleChecks),
+    "  # Keeps destructible filler and traps inside this Shellipelago world.",
+    "  local_fill_destructible_checks: " + downloadManagerYamlBoolean(downloadManagerOptions.localFillDestructibleChecks),
     "  enemies_are_checks: " + downloadManagerYamlBoolean(downloadManagerOptions.enemiesAreChecks),
     "  shuffle_shops: " + downloadManagerYamlBoolean(downloadManagerOptions.shuffleShops),
     "  show_essential_pickup_hints: " + downloadManagerYamlBoolean(downloadManagerOptions.showEssentialPickupHints),

@@ -1,6 +1,7 @@
 from BaseClasses import ItemClassification
 from Fill import distribute_items_restrictive
 from dataclasses import fields
+from test.general import setup_multiworld
 
 from . import ShellipelagoTestBase
 from .. import ShellipelagoWorld
@@ -111,6 +112,45 @@ class TestExpandedChecks(ShellipelagoTestBase):
 
     def test_expanded_location_count(self) -> None:
         self.assertEqual(len(self.multiworld.get_locations(self.player)), 1612)
+
+    def test_destructible_filler_is_prefilled_locally_in_multiworld(self) -> None:
+        multiworld = setup_multiworld(
+            [ShellipelagoWorld, ShellipelagoWorld],
+            options=[{"add_easy_destructible_checks": True}, {}],
+            seed=0,
+        )
+        destructible_count = sum(
+            location_data["category"] == "easy_destructible"
+            for location_data in location_table.values()
+        )
+        local_fill_locations = [
+            location for location in multiworld.get_locations(1)
+            if location.locked
+            and location.address is not None
+            and location.item
+            and (
+                location.item.classification == ItemClassification.filler
+                or location.item.classification & ItemClassification.trap
+            )
+        ]
+
+        self.assertEqual(len(local_fill_locations), destructible_count)
+        self.assertTrue(all(location.item.player == 1 for location in local_fill_locations))
+
+    def test_destructible_local_fill_can_be_disabled(self) -> None:
+        multiworld = setup_multiworld(
+            [ShellipelagoWorld, ShellipelagoWorld],
+            options=[{
+                "add_easy_destructible_checks": True,
+                "local_fill_destructible_checks": False,
+            }, {}],
+            seed=0,
+        )
+
+        self.assertFalse(any(
+            location.locked and location.address is not None
+            for location in multiworld.get_locations(1)
+        ))
 
 
 class TestTrapsEnabled(ShellipelagoTestBase):

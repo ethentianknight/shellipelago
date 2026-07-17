@@ -35,6 +35,7 @@ The browser client shows a message and applies the item immediately. Some receiv
 - `shuffle_essential_items`: Shuffles essential progression items. When off, those items are given at the start.
 - `shuffle_max_resource_upgrades`: Shuffles Max HP and Max Rounds upgrades. When off, those upgrades are given at the start.
 - `add_easy_destructible_checks`: Adds destructible tiles as locations. This adds many locations and can significantly slow down a playthrough.
+- `local_fill_destructible_checks`: Keeps the filler and traps added by destructible checks inside this Shellipelago world instead of distributing them to the wider multiworld. This does not force the destructible checks themselves to hold filler.
 - `enemies_are_checks`: Adds defeated enemies as locations. This adds many locations and can significantly slow down a playthrough.
 - `enemies_are_hints`: Allows selected enemy defeats to create Archipelago hints for useful or progression Shellipelago locations.
 - `shuffle_shops`: Shuffles shop item locations.

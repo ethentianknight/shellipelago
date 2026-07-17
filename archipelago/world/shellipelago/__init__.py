@@ -9,7 +9,7 @@ from .locations import location_table
 from .options import ESSENTIAL_ITEMS, MAX_RESOURCE_UPGRADES, ShellipelagoOptions
 
 
-__version__ = "1.14"
+__version__ = "1.15"
 
 
 class ShellipelagoItem(Item):
@@ -288,6 +288,33 @@ class ShellipelagoWorld(World):
             trap_count -= 1
             remaining_slots -= 1
 
+    def pull_destructible_local_fill(self, item_pool: list, enabled_locations: list) -> list:
+        if (
+            not bool(self.options.add_easy_destructible_checks)
+            or not bool(self.options.local_fill_destructible_checks)
+            or self.multiworld.players <= 1
+        ):
+            return []
+
+        destructible_count = sum(
+            location_data["category"] == "easy_destructible"
+            for location_data in enabled_locations
+        )
+        non_local_items = self.options.non_local_items.value
+        eligible_items = [
+            item for item in item_pool
+            if item.name not in non_local_items
+            and (
+                item.classification == ItemClassification.filler
+                or item.classification & ItemClassification.trap
+            )
+        ]
+        self.random.shuffle(eligible_items)
+        local_fill_items = eligible_items[:destructible_count]
+        local_fill_item_ids = {id(item) for item in local_fill_items}
+        item_pool[:] = [item for item in item_pool if id(item) not in local_fill_item_ids]
+        return local_fill_items
+
     def create_items(self) -> None:
         enabled_locations = self.enabled_locations()
         enabled_location_count = len(enabled_locations)
@@ -313,7 +340,28 @@ class ShellipelagoWorld(World):
         while len(item_pool) < enabled_location_count:
             item_pool.append(self.create_item(self.get_filler_item_name()))
 
+        self.destructible_local_fill_items = self.pull_destructible_local_fill(item_pool, enabled_locations)
         self.multiworld.itempool += item_pool[:enabled_location_count]
+
+    def pre_fill(self) -> None:
+        local_fill_items = getattr(self, "destructible_local_fill_items", [])
+        if not local_fill_items:
+            return
+
+        priority_locations = self.options.priority_locations.value
+        viable_locations = [
+            location for location in self.multiworld.get_unfilled_locations(self.player)
+            if location.name not in priority_locations
+        ]
+        if len(viable_locations) < len(local_fill_items):
+            raise Exception(
+                f"Shellipelago: not enough unfilled non-priority locations to local-fill "
+                f"{len(local_fill_items)} destructible filler items for {self.player_name}."
+            )
+
+        self.random.shuffle(viable_locations)
+        for item, location in zip(local_fill_items, viable_locations):
+            location.place_locked_item(item)
 
     def create_regions(self) -> None:
         menu_region = Region("Menu", self.player, self.multiworld)

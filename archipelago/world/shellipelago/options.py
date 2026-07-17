@@ -59,6 +59,12 @@ class AddEasyDestructibleChecks(Toggle):
     display_name = "Add Destructible Tiles to Locations"
 
 
+class LocalFillDestructibleChecks(DefaultOnToggle):
+    """Keep the filler and traps added by destructible checks in this Shellipelago world."""
+
+    display_name = "Local Fill Destructible Checks"
+
+
 class EnemiesAreChecks(Toggle):
     """Add defeated enemies as locations."""
 
@@ -149,6 +155,7 @@ class ShellipelagoOptions(PerGameCommonOptions, DeathLinkMixin):
     shuffle_essential_items: ShuffleEssentialItems
     shuffle_max_resource_upgrades: ShuffleMaxResourceUpgrades
     add_easy_destructible_checks: AddEasyDestructibleChecks
+    local_fill_destructible_checks: LocalFillDestructibleChecks
     enemies_are_checks: EnemiesAreChecks
     enemies_are_hints: EnemiesAreHints
     shuffle_shops: ShuffleShops

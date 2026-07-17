@@ -14,6 +14,8 @@ Shellipelago:
 
   # Adds many locations and can significantly slow down a playthrough.
   add_easy_destructible_checks: false
+  # Keeps the filler and traps added by destructible checks inside this Shellipelago world.
+  local_fill_destructible_checks: true
   # Adds many locations and can significantly slow down a playthrough.
   enemies_are_checks: false
   enemies_are_hints: false
